@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hineni · Inversión Mensual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --bg-card: #111116;
+    --bg-card2: #17171e;
+    --bg-item: #1c1c25;
+    --bg-item-hover: #22222e;
+    --border: rgba(255,255,255,0.07);
+    --border-accent: rgba(255,255,255,0.14);
+    --gold: #c9a84c;
+    --gold-light: #e2c06e;
+    --gold-dim: rgba(201,168,76,0.15);
+    --gold-glow: rgba(201,168,76,0.08);
+    --text: #f0ede8;
+    --text-muted: #8a8690;
+    --text-mid: #bdb9c0;
+    --green: #4caf82;
+    --green-dim: rgba(76,175,130,0.12);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ─────────────────────────────── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  /* ── LAYOUT ─────────────────────────────────────── */
+  .page {
+    position: relative; z-index: 1;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 60px 24px 80px;
+  }
+
+  /* ── HEADER ─────────────────────────────────────── */
+  header {
+    text-align: center;
+    margin-bottom: 56px;
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 13px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .logo::before, .logo::after {
+    content: '';
+    display: block;
+    width: 36px;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.5;
+  }
+
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+  header h1 em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  header p {
+    color: var(--text-muted);
+    font-size: 15px;
+    max-width: 420px;
+    margin: 0 auto;
+    font-weight: 300;
+  }
+
+  /* ── BADGE ───────────────────────────────────────── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--green-dim);
+    border: 1px solid rgba(76,175,130,0.25);
+    color: var(--green);
+    border-radius: 100px;
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    margin-bottom: 20px;
+  }
+  .badge-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  /* ── MAIN CARD ───────────────────────────────────── */
+  .plan-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-accent);
+    border-radius: 24px;
+    overflow: hidden;
+    margin-bottom: 32px;
+    box-shadow: 0 0 80px rgba(201,168,76,0.04), 0 24px 60px rgba(0,0,0,0.5);
+  }
+
+  .plan-header {
+    padding: 36px 36px 28px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(201,168,76,0.05) 0%, transparent 60%);
+  }
+
+  .plan-tag {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+
+  .plan-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.7rem;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .plan-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  /* ── PRICING ─────────────────────────────────────── */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pricing-cell {
+    background: var(--bg-card);
+    padding: 24px 20px;
+    text-align: center;
+  }
+  .pricing-cell.highlight {
+    background: linear-gradient(160deg, rgba(201,168,76,0.08) 0%, var(--bg-card) 100%);
+  }
+
+  .pricing-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .pricing-amount {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.9rem;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .pricing-amount.gold { color: var(--gold-light); }
+
+  .pricing-currency {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    vertical-align: super;
+    font-size: 12px;
+  }
+
+  .pricing-note {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  /* ── INCLUDES SECTION ────────────────────────────── */
+  .includes-section {
+    padding: 28px 36px 32px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── ACCORDION ITEMS ─────────────────────────────── */
+  .accordion-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    overflow: hidden;
+    transition: border-color 0.25s;
+  }
+  .accordion-item:hover {
+    border-color: var(--border-accent);
+  }
+  .accordion-item.open {
+    border-color: rgba(201,168,76,0.3);
+    background: linear-gradient(135deg, rgba(201,168,76,0.03) 0%, transparent 100%);
+  }
+
+  /* THE BUTTON — clear UX affordance */
+  .accordion-btn {
+    width: 100%;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    text-align: left;
+    transition: background 0.2s;
+  }
+  .accordion-btn:hover {
+    background: var(--bg-item-hover);
+  }
+  .accordion-btn:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: -2px;
+    border-radius: var(--radius-sm);
+  }
+
+  .acc-num {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: var(--bg-item);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gold);
+    flex-shrink: 0;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .accordion-item.open .acc-num {
+    background: var(--gold-dim);
+    border-color: rgba(201,168,76,0.4);
+  }
+
+  .acc-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.35;
+  }
+  .acc-title span {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .acc-chevron {
+    width: 30px; height: 30px;
+    border-radius: 6px;
+    background: var(--bg-item);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1), background 0.2s, border-color 0.2s;
+    color: var(--text-muted);
+  }
+  .accordion-item.open .acc-chevron {
+    transform: rotate(180deg);
+    background: var(--gold-dim);
+    border-color: rgba(201,168,76,0.35);
+    color: var(--gold);
+  }
+
+  /* CTA hint text below chevron area */
+  .acc-toggle-hint {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    text-align: right;
+    opacity: 0;
+    transition: opacity 0.2s;
+    line-height: 1;
+    margin-top: 2px;
+    grid-column: 3;
+    padding-right: 2px;
+  }
+  .accordion-item:not(.open) .accordion-btn:hover .acc-toggle-hint {
+    opacity: 1;
+  }
+
+  /* BODY */
+  .accordion-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+  .accordion-item.open .accordion-body {
+    grid-template-rows: 1fr;
+  }
+  .accordion-body-inner {
+    overflow: hidden;
+  }
+
+  .accordion-content {
+    padding: 0 18px 18px 68px;
+  }
+
+  .detail-block {
+    background: var(--bg-item);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .detail-block p {
+    font-size: 13.5px;
+    color: var(--text-mid);
+    font-weight: 300;
+    line-height: 1.65;
+  }
+
+  .detail-block ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 8px;
+  }
+
+  .detail-block ul li {
+    font-size: 13px;
+    color: var(--text-mid);
+    font-weight: 300;
+    padding: 5px 0 5px 20px;
+    position: relative;
+    line-height: 1.5;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .detail-block ul li:last-child { border-bottom: none; }
+  .detail-block ul li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-size: 11px;
+    top: 7px;
+  }
+
+  /* ── SUMMARY ROW ─────────────────────────────────── */
+  .summary-row {
+    margin: 0 36px 28px;
+    background: var(--bg-item);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sum-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px;
+    color: var(--text-mid);
+  }
+  .sum-line.total {
+    border-top: 1px solid var(--border-accent);
+    padding-top: 12px;
+    margin-top: 2px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .sum-line.total .sum-val { color: var(--gold-light); font-size: 17px; }
+
+  .sum-label { display: flex; align-items: center; gap: 8px; }
+  .sum-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--gold); opacity: 0.5;
+  }
+
+  /* ── IGV NOTE ─────────────────────────────────────── */
+  .igv-note {
+    margin: 0 36px 28px;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  /* ── ADDONS ──────────────────────────────────────── */
+  .addons-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-accent);
+    border-radius: 24px;
+    overflow: hidden;
+    margin-bottom: 32px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.35);
+  }
+
+  .addons-header {
+    padding: 28px 36px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .addons-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.35rem;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .addons-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  .addons-grid {
+    padding: 20px 36px 28px;
+    display: grid;
+    gap: 10px;
+  }
+
+  .addon-item {
+    background: var(--bg-item);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .addon-item:hover {
+    border-color: var(--border-accent);
+    background: var(--bg-item-hover);
+  }
+
+  .addon-icon {
+    width: 38px; height: 38px;
+    border-radius: 9px;
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .addon-info { flex: 1; }
+  .addon-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+  .addon-desc {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1.45;
+  }
+
+  .addon-price {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .addon-price .amount {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    color: var(--text);
+  }
+  .addon-price .period {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* Sub-options for AI agent */
+  .addon-plans {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .addon-plan-chip {
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 12px;
+    font-size: 12px;
+    color: var(--text-mid);
+  }
+  .addon-plan-chip strong { color: var(--text); display: block; font-size: 13px; }
+
+  /* ── CONDITIONS ──────────────────────────────────── */
+  .conditions {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 36px;
+    font-weight: 300;
+  }
+  .conditions strong { color: var(--text-mid); font-weight: 500; }
+
+  /* ── CTA ─────────────────────────────────────────── */
+  .cta-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--gold);
+    color: #0a0a0c;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.15s;
+    letter-spacing: 0.01em;
+  }
+  .btn-primary:hover {
+    background: var(--gold-light);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border-accent);
+    border-radius: 10px;
+    padding: 14px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s, transform 0.15s;
+  }
+  .btn-secondary:hover {
+    color: var(--text);
+    border-color: var(--border-accent);
+    transform: translateY(-1px);
+  }
+
+  /* ── RESPONSIVE ──────────────────────────────────── */
+  @media (max-width: 520px) {
+    .page { padding: 40px 16px 60px; }
+    .plan-header, .includes-section, .addons-header, .addons-grid { padding-left: 20px; padding-right: 20px; }
+    .summary-row, .igv-note { margin-left: 20px; margin-right: 20px; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .pricing-cell { border-bottom: 1px solid var(--border); }
+    .pricing-cell:last-child { border-bottom: none; }
+    .accordion-content { padding-left: 20px; padding-right: 16px; }
+    .acc-toggle-hint { display: none; }
+  }
+
+  /* ── ENTRANCE ANIMATION ──────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .plan-card   { animation: fadeUp 0.55s ease both; }
+  .addons-card { animation: fadeUp 0.55s 0.12s ease both; }
+  .conditions  { animation: fadeUp 0.55s 0.2s ease both; }
+  .cta-row     { animation: fadeUp 0.55s 0.28s ease both; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">HINENI</div>
+    <div class="badge"><span class="badge-dot"></span>Plan Activo</div>
+    <h1>Inversión mensual.<br><em>Todo incluido.</em></h1>
+    <p>Un sistema completo de inteligencia comercial para hacer crecer tu propiedad.</p>
+  </header>
+
+  <!-- MAIN PLAN CARD -->
+  <div class="plan-card">
+    <div class="plan-header">
+      <div class="plan-tag">Plan Estándar</div>
+      <div class="plan-title">Hospitality</div>
+      <div class="plan-subtitle">Marketing · Revenue · Analítica · Contenido</div>
+    </div>
+
+    <!-- PRICING GRID -->
+    <div class="pricing-grid">
+      <div class="pricing-cell">
+        <div class="pricing-label">Fee mensual</div>
+        <div class="pricing-amount"><span class="pricing-currency">S/ </span>1,800</div>
+        <div class="pricing-note">/mes</div>
+      </div>
+      <div class="pricing-cell">
+        <div class="pricing-label">Pauta Meta Ads</div>
+        <div class="pricing-amount"><span class="pricing-currency">S/ </span>300</div>
+        <div class="pricing-note">inversión publicitaria</div>
+      </div>
+      <div class="pricing-cell highlight">
+        <div class="pricing-label">Pauta Google Ads</div>
+        <div class="pricing-amount gold"><span class="pricing-currency">S/ </span>300</div>
+        <div class="pricing-note">inversión publicitaria</div>
+      </div>
+    </div>
+
+    <!-- INCLUDES -->
+    <div class="includes-section">
+      <div class="section-label">¿Qué incluye este plan?</div>
+
+      <!-- 1 -->
+      <div class="accordion-item" id="acc-1">
+        <button class="accordion-btn" onclick="toggleAcc('acc-1')" aria-expanded="false" aria-controls="body-1">
+          <div class="acc-num">01</div>
+          <div class="acc-title">
+            Asesoría comercial mensual
+            <span>Revenue Management · Pricing estratégico</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+            <div class="acc-chevron">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M3 5L7 9L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="acc-toggle-hint">Ver detalle</div>
+          </div>
+        </button>
+        <div class="accordion-body" id="body-1" role="region">
+          <div class="accordion-body-inner">
+            <div class="accordion-content">
+              <div class="detail-block">
+                <ul>
+                  <li>Diagnóstico mensual de ADR, ocupación, RevPAR y canal mix (OTAs y directo)</li>
+                  <li>Identificación de brechas de pricing y oportunidades de demanda</li>
+                  <li>Recomendaciones accionables: ajustes tarifarios semanales</li>
+                  <li>Estrategias por tipo de habitación y segmento: corporativo, leisure y last minute</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 -->
+      <div class="accordion-item" id="acc-2">
+        <button class="accordion-btn" onclick="toggleAcc('acc-2')" aria-expanded="false" aria-controls="body-2">
+          <div class="acc-num">02</div>
+          <div class="acc-title">
+            Planificación mensual de estrategia de Marketing Digital
+            <span>Plan de acción · Ajustes continuos · Acompañamiento</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+            <div class="acc-chevron">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M3 5L7 9L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="acc-toggle-hint">Ver detalle</div>
+          </div>
+        </button>
+        <div class="accordion-body" id="body-2" role="region">
+          <div class="accordion-body-inner">
+            <div class="accordion-content">
+              <div class="detail-block">
+                <p>Entregable mensual con ajustes continuos y acompañamiento constante, alineado a los objetivos comerciales de la propiedad.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 -->
+      <div class="accordion-item" id="acc-3">
+        <button class="accordion-btn" onclick="toggleAcc('acc-3')" aria-expanded="false" aria-controls="body-3">
+          <div class="acc-num">03</div>
+          <div class="acc-title">
+            Producción y edición de 4 reels mensuales
+            <span>Incluye desplazamientos · Formato 9:16</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+            <div class="acc-chevron">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M3 5L7 9L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="acc-toggle-hint">Ver detalle</div>
+          </div>
+        </button>
+        <div class="accordion-body" id="body-3" role="region">
+          <div class="accordion-body-inner">
+            <div class="accordion-content">
+              <div class="detail-block">
+                <p>4 piezas audiovisuales en formato 9:16 para Meta, TikTok y Google. El servicio incluye:</p>
+                <ul>
+                  <li>Estrategia de contenido orientada a conversión</li>
+                  <li>Guionización de cada pieza</li>
+                  <li>Traslado y logística de producción en la propiedad</li>
+                  <li>Edición profesional con optimización por plataforma</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 -->
+      <div class="accordion-item" id="acc-4">
+        <button class="accordion-btn" onclick="toggleAcc('acc-4')" aria-expanded="false" aria-controls="body-4">
+          <div class="acc-num">04</div>
+          <div class="acc-title">
+            Configuración y lanzamiento de campañas en Meta Ads + TikTok Ads
+            <span>Gestión integral de campañas pagadas</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+            <div class="acc-chevron">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M3 5L7 9L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="acc-toggle-hint">Ver detalle</div>
+          </div>
+        </button>
+        <div class="accordion-body" id="body-4" role="region">
+          <div class="accordion-body-inner">
+            <div class="accordion-content">
+              <div class="detail-block">
+                <p>Configuración, lanzamiento y optimización de campañas digitales en Meta Ads y TikTok Ads, con la inversión publicitaria gestionada directamente por el cliente.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 -->
+      <div class="accordion-item" id="acc-5">
+        <button class="accordion-btn" onclick="toggleAcc('acc-5')" aria-expanded="false" aria-controls="body-5">
+          <div class="acc-num">05</div>
+          <div class="acc-title">
+            Configuración y lanzamiento de campañas en Google Ads
+            <span>Search · Display · Performance Max</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+            <div class="acc-chevron">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M3 5L7 9L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="acc-toggle-hint">Ver detalle</div>
+          </div>
+        </button>
+        <div class="accordion-body" id="body-5" role="region">
+          <div class="accordion-body-inner">
+            <div class="accordion-content">
+              <div class="detail-block">
+                <p>Configuración, lanzamiento y optimización de campañas en Google Ads (Search, Display y formatos de video), orientadas a captura de demanda directa y reservas.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 -->
+      <div class="accordion-item" id="acc-6">
+        <button class="accordion-btn" onclick="toggleAcc('acc-6')" aria-expanded="false" aria-controls="body-6">
+          <div class="acc-num">06</div>
+          <div class="acc-title">
+            Publicación orgánica en Meta y TikTok
+            <span>4 reels mensuales · Calendario editorial</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+            <div class="acc-chevron">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M3 5L7 9L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="acc-toggle-hint">Ver detalle</div>
+          </div>
+        </button>
+        <div class="accordion-body" id="body-6" role="region">
+          <div class="accordion-body-inner">
+            <div class="accordion-content">
+              <div class="detail-block">
+                <p>Publicación de los 4 reels mensuales en Meta y/o TikTok conforme al calendario de contenido establecido, con copy optimizado por plataforma y gestión de hashtags y etiquetas.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7 -->
+      <div class="accordion-item" id="acc-7">
+        <button class="accordion-btn" onclick="toggleAcc('acc-7')" aria-expanded="false" aria-controls="body-7">
+          <div class="acc-num">07</div>
+          <div class="acc-title">
+            Analítica digital y reporte mensual
+            <span>KPIs semanales · Reunión de revisión mensual</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+            <div class="acc-chevron">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M3 5L7 9L11 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="acc-toggle-hint">Ver detalle</div>
+          </div>
+        </button>
+        <div class="accordion-body" id="body-7" role="region">
+          <div class="accordion-body-inner">
+            <div class="accordion-content">
+              <div class="detail-block">
+                <ul>
+                  <li>Reporte semanal de métricas clave de campañas y canales orgánicos</li>
+                  <li>Reunión mensual para revisar analítica comercial y resultados de acciones de marketing</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /includes-section -->
+
+    <!-- SUMMARY -->
+    <div class="summary-row">
+      <div class="sum-line">
+        <span class="sum-label"><span class="sum-dot"></span>Fee de gestión mensual</span>
+        <span>S/ 1,800</span>
+      </div>
+      <div class="sum-line">
+        <span class="sum-label"><span class="sum-dot" style="background:#7c6ec9"></span>Inversión publicitaria Meta Ads</span>
+        <span>S/ 300</span>
+      </div>
+      <div class="sum-line">
+        <span class="sum-label"><span class="sum-dot" style="background:#4c9ccf"></span>Inversión publicitaria Google Ads</span>
+        <span>S/ 300</span>
+      </div>
+      <div class="sum-line total">
+        <span>Total mensual estimado</span>
+        <span class="sum-val">S/ 2,400</span>
+      </div>
+    </div>
+
+    <div class="igv-note">
+      * Si se requiere factura, sumar 18% IGV al fee de gestión (S/ 324 adicionales). La inversión publicitaria se gestiona directamente a través de las plataformas y no incluye IGV.
+    </div>
+
+  </div><!-- /plan-card -->
+
+  <!-- ADDONS CARD -->
+  <div class="addons-card">
+    <div class="addons-header">
+      <div class="addons-title">Servicios adicionales por demanda</div>
+      <div class="addons-sub">Complementa tu plan · disponibles como add-on</div>
+    </div>
+    <div class="addons-grid">
+
+      <div class="addon-item">
+        <div class="addon-icon">💬</div>
+        <div class="addon-info">
+          <div class="addon-name">WhatsApp Business — Chatbot</div>
+          <div class="addon-desc">Configuración y automatización de un chatbot sobre WhatsApp Business API</div>
+        </div>
+        <div class="addon-price">
+          <span class="amount">S/ 300</span>
+          <span class="period">mensual</span>
+        </div>
+      </div>
+
+      <div class="addon-item">
+        <div class="addon-icon">🌐</div>
+        <div class="addon-info">
+          <div class="addon-name">Microsite / Optimización UX Web</div>
+          <div class="addon-desc">Optimización de experiencia de usuario y conversión del sitio web</div>
+        </div>
+        <div class="addon-price">
+          <span class="amount">S/ 150</span>
+          <span class="period">mensual</span>
+        </div>
+      </div>
+
+      <div class="addon-item">
+        <div class="addon-icon">▶️</div>
+        <div class="addon-info">
+          <div class="addon-name">Campañas en YouTube Ads</div>
+          <div class="addon-desc">Gestión de campañas de video segmentadas por perfil de viajero</div>
+        </div>
+        <div class="addon-price">
+          <span class="amount">S/ 300</span>
+          <span class="period">mensual</span>
+        </div>
+      </div>
+
+      <div class="addon-item">
+        <div class="addon-icon">🤖</div>
+        <div class="addon-info">
+          <div class="addon-name">Agente Conversacional con IA</div>
+          <div class="addon-desc">Automatización inteligente de conversaciones · 1,000 conversaciones/mes</div>
+          <div class="addon-plans">
+            <div class="addon-plan-chip"><strong>$197 /mes</strong>Plan mensual</div>
+            <div class="addon-plan-chip"><strong>$1,400 /año</strong>Plan anual</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="addon-item">
+        <div class="addon-icon">🏨</div>
+        <div class="addon-info">
+          <div class="addon-name">PMS + Channel Manager + Motor de Reservas</div>
+          <div class="addon-desc">SiteMinder o Cloudbeds según capacidad de la propiedad</div>
+          <div class="addon-plans">
+            <div class="addon-plan-chip"><strong>SiteMinder 40 hab.</strong>$315/mes · sin contrato</div>
+            <div class="addon-plan-chip"><strong>Cloudbeds 30 hab.</strong>$150/mes · plan anual</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CONDITIONS -->
+  <div class="conditions">
+    <strong>Condiciones comerciales:</strong> Servicio bajo contrato con retainer mensual renovable · Mínimo 3 meses de permanencia · 50% al inicio · 50% al cierre del ciclo mensual. <strong>La inversión publicitaria se gestiona directamente a través de las plataformas Meta y Google, y es independiente del fee de gestión de Hineni.</strong>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-row">
+    <a href="mailto:ogtamayo@hineni.dev" class="btn-primary">✉&nbsp; Iniciar con Hineni</a>
+    <a href="https://hineni.dev" target="_blank" class="btn-secondary">🌐&nbsp; hineni.dev</a>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+  function toggleAcc(id) {
+    const item = document.getElementById(id);
+    const btn  = item.querySelector('.accordion-btn');
+    const isOpen = item.classList.contains('open');
+
+    // Close all
+    document.querySelectorAll('.accordion-item.open').forEach(el => {
+      el.classList.remove('open');
+      el.querySelector('.accordion-btn').setAttribute('aria-expanded', 'false');
+    });
+
+    // Open clicked if it was closed
+    if (!isOpen) {
+      item.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      // Smooth scroll into view on mobile
+      if (window.innerWidth < 520) {
+        setTimeout(() => item.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+      }
+    }
+  }
+</script>
+</body>
+</html>
